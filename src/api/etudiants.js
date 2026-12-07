@@ -1,0 +1,11 @@
+import { request } from './client'
+
+/**
+ * @param {{ page: number, size: number, filiereCode?: string }} critere page : base 0
+ * @returns {Promise<import('../contrat').Page<import('../contrat').Etudiant>>}
+ */
+export function listerEtudiants({ page, size, filiereCode }) {
+  const params = new URLSearchParams({ page: String(page), size: String(size) })
+  if (filiereCode) params.set('filiereCode', filiereCode)
+  return request(`/api/etudiants?${params}`)
+}
