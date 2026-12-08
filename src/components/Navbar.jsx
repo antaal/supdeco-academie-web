@@ -1,8 +1,18 @@
-export default function Navbar() {
+export default function Navbar({ pageActive, onNaviguer }) {
   return (
     <nav className="nav">
-      <a href="/">Accueil</a>
-      <a href="/">Cours</a>
+      <button
+        className={pageActive === 'cours' ? 'actif' : ''}
+        onClick={() => onNaviguer('cours')}
+      >
+        Cours
+      </button>
+      <button
+        className={pageActive === 'etudiants' ? 'actif' : ''}
+        onClick={() => onNaviguer('etudiants')}
+      >
+        Étudiants
+      </button>
     </nav>
   )
 }
