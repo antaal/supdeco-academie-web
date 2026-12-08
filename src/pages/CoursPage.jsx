@@ -1,19 +1,16 @@
 import { useEffect, useState } from 'react'
 import CoursCard from '../components/CoursCard'
-
-const COURS = [
-  { id: 1, code: 'GL101', intitule: 'Algorithmique avancée', credits: 4 },
-  { id: 2, code: 'GL102', intitule: 'Développement web avec Spring Boot', credits: 4 },
-  { id: 3, code: 'GL103', intitule: 'Développement web avec React', credits: 4 },
-  { id: 4, code: 'GL104', intitule: 'Bases de données avancées', credits: 3 },
-]
+import ErrorMessage from '../components/ErrorMessage'
+import { useCours } from '../hooks/useCours'
 
 export default function CoursPage() {
+  const { data, isPending, isError, error } = useCours()
   const [recherche, setRecherche] = useState('')
   const [ordre, setOrdre] = useState('asc')
   const [choisi, setChoisi] = useState(null)
 
-  const filtres = COURS.filter((c) =>
+  const cours = data ?? []
+  const filtres = cours.filter((c) =>
     c.intitule.toLowerCase().includes(recherche.toLowerCase()),
   )
   const visibles = [...filtres].sort((a, b) =>
@@ -23,6 +20,9 @@ export default function CoursPage() {
   useEffect(() => {
     document.title = `Cours (${visibles.length}) – Supdeco Académie`
   }, [visibles.length])
+
+  if (isPending) return <p>Chargement des cours…</p>
+  if (isError) return <ErrorMessage error={error} />
 
   return (
     <section>
