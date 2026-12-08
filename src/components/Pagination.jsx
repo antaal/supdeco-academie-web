@@ -1,15 +1,14 @@
-export default function Pagination({ page, totalPages, onChanger }) {
-  if (totalPages <= 1) return null
-
+/** `page` : numérotée à partir de 1 pour l'utilisateur (l'API compte à partir de 0). */
+export default function Pagination({ page, totalPages, onChange }) {
   return (
     <div className="pagination">
-      <button disabled={page === 0} onClick={() => onChanger(page - 1)}>
+      <button className="secondaire" disabled={page <= 1} onClick={() => onChange(page - 1)}>
         Précédent
       </button>
       <span>
-        Page {page + 1} / {totalPages}
+        Page {page} / {Math.max(totalPages, 1)}
       </span>
-      <button disabled={page >= totalPages - 1} onClick={() => onChanger(page + 1)}>
+      <button className="secondaire" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>
         Suivant
       </button>
     </div>

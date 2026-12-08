@@ -1,73 +1,71 @@
 import { useState } from 'react'
-import { useEtudiants } from '../hooks/useEtudiants'
-import { useFilieres } from '../hooks/useFilieres'
 import ErrorMessage from '../components/ErrorMessage'
 import Pagination from '../components/Pagination'
+import { useEtudiants } from '../hooks/useEtudiants'
+import { useFilieres } from '../hooks/useFilieres'
 
-const TAILLE_PAGE = 5
+const TAILLE = 5
 
 export default function EtudiantsPage() {
-  const [page, setPage] = useState(0)
+  const [page, setPage] = useState(1) // numérotation affichée : 1, 2, 3…
   const [filiereCode, setFiliereCode] = useState('')
 
-  const { data: filieres } = useFilieres()
-  const { data, isPending, isError, error } = useEtudiants({
-    page,
-    size: TAILLE_PAGE,
+  const filieres = useFilieres()
+  const { data, isPending, isError, error, isFetching } = useEtudiants({
+    page: page - 1, // l'API commence à 0
+    size: TAILLE,
     filiereCode: filiereCode || undefined,
   })
 
   function changerFiliere(code) {
     setFiliereCode(code)
-    setPage(0) // retour à la première page quand le filtre change
+    setPage(1) // un nouveau filtre ramène toujours à la première page
   }
-
-  if (isPending) return <p>Chargement des étudiants...</p>
-  if (isError) return <ErrorMessage error={error} />
 
   return (
     <section>
-      <h1>Étudiants</h1>
-
+      <h2>Étudiants</h2>
       <div className="barre">
         <select value={filiereCode} onChange={(e) => changerFiliere(e.target.value)}>
           <option value="">Toutes les filières</option>
-          {filieres?.map((f) => (
-            <option key={f.code} value={f.code}>
-              {f.libelle}
+          {(filieres.data ?? []).map((f) => (
+            <option key={f.id} value={f.code}>
+              {f.code} – {f.libelle}
             </option>
           ))}
         </select>
+        {isFetching && <span>Actualisation…</span>}
       </div>
 
-      <table className="tableau-etudiants">
-        <thead>
-          <tr>
-            <th>Matricule</th>
-            <th>Nom</th>
-            <th>Prénom</th>
-            <th>Email</th>
-            <th>Filière</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.content.map((etu) => (
-            <tr key={etu.id}>
-              <td>{etu.matricule}</td>
-              <td>{etu.nom}</td>
-              <td>{etu.prenom}</td>
-              <td>{etu.email}</td>
-              <td>{etu.filiereCode}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <Pagination
-        page={data.page.number}
-        totalPages={data.page.totalPages}
-        onChanger={setPage}
-      />
+      {isPending && <p>Chargement des étudiants…</p>}
+      {isError && <ErrorMessage error={error} />}
+      {data && (
+        <>
+          <table>
+            <thead>
+              <tr>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Email</th>
+                <th>Filière</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.content.map((e) => (
+                <tr key={e.id}>
+                  <td>{e.matricule}</td>
+                  <td>{e.nom}</td>
+                  <td>{e.prenom}</td>
+                  <td>{e.email}</td>
+                  <td>{e.filiereCode}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Pagination page={page} totalPages={data.page.totalPages} onChange={setPage} />
+        </>
+      )}
     </section>
   )
 }
