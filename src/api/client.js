@@ -1,3 +1,5 @@
+import { lireJeton } from '../auth/session'
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
 
 /** Erreur HTTP de l'API : `status`, et `problem` (corps ProblemDetail) s'il existe. */
@@ -10,10 +12,11 @@ export class ApiError extends Error {
   }
 }
 
-// Fournisseur du jeton. Pour l'instant : un jeton de développement (.env.local).
-let fournisseurJeton = () => import.meta.env.VITE_DEV_TOKEN ?? null
-export function definirFournisseurJeton(f) {
-  fournisseurJeton = f
+// Rappel appelé sur un 401 : le contexte d'authentification y branche la déconnexion
+let surNonAutorise = null
+
+export function definirSurNonAutorise(f) {
+  surNonAutorise = f
 }
 
 /**
@@ -26,10 +29,15 @@ export async function request(chemin, options = {}) {
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
   if (options.body) headers.set('Content-Type', 'application/json')
-  const jeton = fournisseurJeton()
+  const jeton = lireJeton()
   if (jeton) headers.set('Authorization', `Bearer ${jeton}`)
 
   const reponse = await fetch(`${BASE_URL}${chemin}`, { ...options, headers })
+
+  // Un mauvais mot de passe donne aussi 401 : /api/auth/ est exclu (pas de déconnexion)
+  if (reponse.status === 401 && !chemin.startsWith('/api/auth/')) {
+    surNonAutorise?.()
+  }
 
   if (!reponse.ok) {
     let problem
