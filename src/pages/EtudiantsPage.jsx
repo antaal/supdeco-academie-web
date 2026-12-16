@@ -1,6 +1,6 @@
+import { Link, useSearchParams } from 'react-router'
 import { useState } from 'react'
 import ErrorMessage from '../components/ErrorMessage'
-import EtudiantDetail from '../components/EtudiantDetail'
 import EtudiantForm from '../components/EtudiantForm'
 import Pagination from '../components/Pagination'
 import { useEtudiants } from '../hooks/useEtudiants'
@@ -10,22 +10,32 @@ import { useFilieres } from '../hooks/useFilieres'
 const TAILLE = 5
 
 export default function EtudiantsPage() {
-  const [page, setPage] = useState(1) // numérotation affichée : 1, 2, 3…
-  const [filiereCode, setFiliereCode] = useState('')
-  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
-  const [etudiantChoisi, setEtudiantChoisi] = useState(null)
+  // La page et le filtre vivent dans l'URL (?page=2&filiere=RS) : partage, rechargement
+  const [params, setParams] = useSearchParams()
+  const page = Math.max(Number(params.get('page')) || 1, 1)
+  const filiereCode = params.get('filiere') ?? ''
 
+  const [formulaireOuvert, setFormulaireOuvert] = useState(false)
   const filieres = useFilieres()
   const creer = useCreerEtudiant()
   const { data, isPending, isError, error, isFetching } = useEtudiants({
-    page: page - 1, // l'API commence à 0
+    page: page - 1,
     size: TAILLE,
     filiereCode: filiereCode || undefined,
   })
 
+  function changerPage(p) {
+    setParams((precedents) => {
+      const suivants = new URLSearchParams(precedents)
+      suivants.set('page', String(p))
+      return suivants
+    })
+  }
+
   function changerFiliere(code) {
-    setFiliereCode(code)
-    setPage(1) // un nouveau filtre ramène toujours à la première page
+    const suivants = new URLSearchParams()
+    if (code) suivants.set('filiere', code)
+    setParams(suivants) // filtre changé : retour à la page 1 (paramètre page retiré)
   }
 
   return (
@@ -78,23 +88,14 @@ export default function EtudiantsPage() {
                   <td>{e.email}</td>
                   <td>{e.filiereCode}</td>
                   <td>
-                    <button className="secondaire" onClick={() => setEtudiantChoisi(e)}>
-                      Détail
-                    </button>
+                    <Link to={`/etudiants/${e.id}`}>Détail</Link>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <Pagination page={page} totalPages={data.page.totalPages} onChange={setPage} />
+          <Pagination page={page} totalPages={data.page.totalPages} onChange={changerPage} />
         </>
-      )}
-
-      {etudiantChoisi && (
-        <EtudiantDetail
-          etudiant={etudiantChoisi}
-          onFermer={() => setEtudiantChoisi(null)}
-        />
       )}
     </section>
   )

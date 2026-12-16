@@ -14,9 +14,11 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
         <h3>
           {etudiant.prenom} {etudiant.nom} ({etudiant.matricule})
         </h3>
-        <button className="secondaire" onClick={onFermer}>
-          Fermer
-        </button>
+        {onFermer && (
+          <button className="secondaire" onClick={onFermer}>
+            Fermer
+          </button>
+        )}
       </div>
 
       {isPending && <p>Chargement des inscriptions…</p>}
