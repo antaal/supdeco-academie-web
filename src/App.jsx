@@ -8,6 +8,7 @@ import EtudiantDetailPage from './pages/EtudiantDetailPage'
 import EtudiantsPage from './pages/EtudiantsPage'
 import IntrouvablePage from './pages/IntrouvablePage'
 import LoginPage from './pages/LoginPage'
+import MonRelevePage from './pages/MonRelevePage'
 
 export default function App() {
   return (
@@ -22,6 +23,9 @@ export default function App() {
           <Route element={<RequireRole roles={['ADMIN', 'ENSEIGNANT']} />}>
             <Route path="etudiants" element={<EtudiantsPage />} />
             <Route path="etudiants/:id" element={<EtudiantDetailPage />} />
+          </Route>
+          <Route element={<RequireRole roles={['ETUDIANT']} />}>
+            <Route path="mon-releve" element={<MonRelevePage />} />
           </Route>
           <Route path="403" element={<AccesRefusePage />} />
         </Route>

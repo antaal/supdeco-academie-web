@@ -1,9 +1,13 @@
+import { useAuth } from '../auth/useAuth'
 import { useInscrire, useInscriptions, useSaisirNote } from '../hooks/useInscriptions'
 import ErrorMessage from './ErrorMessage'
 import InscriptionForm from './InscriptionForm'
 import NoteForm from './NoteForm'
 
 export default function EtudiantDetail({ etudiant, onFermer }) {
+  const { aRole } = useAuth()
+  const peutSaisir = aRole('ADMIN', 'ENSEIGNANT')
+
   const { data, isPending, isError, error } = useInscriptions(etudiant.id)
   const inscrire = useInscrire(etudiant.id)
   const saisirNote = useSaisirNote(etudiant.id)
@@ -30,13 +34,13 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
               <th>Cours</th>
               <th>Année</th>
               <th>Note</th>
-              <th>Saisir</th>
+              {peutSaisir && <th>Saisir</th>}
             </tr>
           </thead>
           <tbody>
             {data.length === 0 && (
               <tr>
-                <td colSpan={4}>Aucune inscription.</td>
+                <td colSpan={peutSaisir ? 4 : 3}>Aucune inscription.</td>
               </tr>
             )}
             {data.map((i) => (
@@ -44,18 +48,20 @@ export default function EtudiantDetail({ etudiant, onFermer }) {
                 <td>{i.coursCode}</td>
                 <td>{i.anneeUniversitaire}</td>
                 <td>{i.note ?? '–'}</td>
-                <td>
-                  <NoteForm
-                    onSoumettre={(note) => saisirNote.mutateAsync({ id: i.id, note })}
-                  />
-                </td>
+                {peutSaisir && (
+                  <td>
+                    <NoteForm
+                      onSoumettre={(note) => saisirNote.mutateAsync({ id: i.id, note })}
+                    />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       )}
 
-      <InscriptionForm onSoumettre={(v) => inscrire.mutateAsync(v)} />
+      {peutSaisir && <InscriptionForm onSoumettre={(v) => inscrire.mutateAsync(v)} />}
     </section>
   )
 }

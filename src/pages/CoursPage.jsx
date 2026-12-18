@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CoursCard from '../components/CoursCard'
 import CoursForm from '../components/CoursForm'
 import ErrorMessage from '../components/ErrorMessage'
+import { useAuth } from '../auth/useAuth'
 import { useCours } from '../hooks/useCours'
 import {
   useCreerCours,
@@ -10,6 +11,9 @@ import {
 } from '../hooks/useCoursMutations'
 
 export default function CoursPage() {
+  const { aRole } = useAuth()
+  const peutEcrire = aRole('ADMIN')
+
   const { data, isPending, isError, error } = useCours()
   const [recherche, setRecherche] = useState('')
   const [ordre, setOrdre] = useState('asc')
@@ -47,10 +51,10 @@ export default function CoursPage() {
         <button onClick={() => setOrdre(ordre === 'asc' ? 'desc' : 'asc')}>
           Trier par code ({ordre === 'asc' ? ' ↑' : ' ↓'})
         </button>
-        <button onClick={() => setEdition('nouveau')}>Nouveau cours</button>
+        {peutEcrire && <button onClick={() => setEdition('nouveau')}>Nouveau cours</button>}
       </div>
 
-      {edition === 'nouveau' && (
+      {peutEcrire && edition === 'nouveau' && (
         <CoursForm
           onSoumettre={async (valeurs) => {
             await creer.mutateAsync(valeurs)
@@ -59,7 +63,7 @@ export default function CoursPage() {
           onAnnuler={() => setEdition(null)}
         />
       )}
-      {edition && edition !== 'nouveau' && (
+      {peutEcrire && edition && edition !== 'nouveau' && (
         <CoursForm
           valeursInitiales={{
             code: edition.code,
@@ -82,6 +86,7 @@ export default function CoursPage() {
           <CoursCard
             key={c.id}
             cours={c}
+            peutEcrire={peutEcrire}
             onChoisir={setChoisi}
             onModifier={() => setEdition(c)}
             onSupprimer={() => {
