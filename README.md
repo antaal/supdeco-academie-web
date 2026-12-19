@@ -1,16 +1,78 @@
-# React + Vite
+# Supdeco Académie — Application Web (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Application web React consommant l'API Spring Boot `academie-api`, développée dans le cadre du cours **Développement Web Full-Stack** (M1 Génie Logiciel / MIAGE — Supdeco Dakar).
 
-Currently, two official plugins are available:
+Elle permet à un étudiant de consulter ses cours et son relevé de notes, à un enseignant de gérer les étudiants et les notes, et à un administrateur de gérer l'ensemble des cours et des étudiants.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Prérequis
 
-## React Compiler
+- Node.js 22 LTS (ou supérieur)
+- npm
+- L'API `academie-api` doit être démarrée (nativement ou en conteneur) et accessible
+- Docker Desktop (optionnel, pour la conteneurisation)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Installation et lancement (mode développement)
 
-## Expanding the Oxlint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+L'application est accessible sur `http://localhost:5173`.
+
+Créer un fichier `.env.local` (non versionné) si besoin de surcharger l'URL de l'API :
+```
+VITE_API_URL=http://localhost:8080
+```
+
+## Lancement avec Docker
+
+```bash
+docker compose up --build
+```
+
+L'application est accessible sur `http://localhost:8081`. Le conteneur (nginx) sert les fichiers statiques buildés et proxy les requêtes `/api/` vers l'API Spring Boot, qui doit tourner sur la machine hôte (`host.docker.internal:8080`).
+
+## Comptes de démonstration
+
+| Rôle | Identifiant | Mot de passe |
+|------|-------------|--------------|
+| ADMIN | admin|Admin#2026|
+| ENSEIGNANT | prof.ndiaye | Prof#2026 |
+| ETUDIANT | GL-2026-001 | Etu#2026|
+
+## Tests
+
+```bash
+npm run lint       # analyse statique (oxlint)
+npm run test:run   # tests unitaires et de composants (Vitest + Testing Library)
+npm run build      # build de production (Vite)
+```
+
+58 tests couvrent : les composants, les pages (dont l'authentification), les schémas de validation (Zod) et le client API.
+
+## Intégration continue
+
+Un workflow GitHub Actions (`.github/workflows/ci.yml`) exécute automatiquement le lint, les tests et le build à chaque push et pull request sur `main`.
+
+## Structure du projet
+
+```
+src/
+├── api/          # client HTTP vers l'API
+├── auth/         # contexte d'authentification, JWT, garde de rôle
+├── components/   # composants réutilisables
+├── pages/        # pages de l'application (Login, Cours, Étudiants, Relevé...)
+├── schemas/      # schémas de validation Zod
+└── test/         # configuration des tests
+```
+
+## Déploiement Docker — détails techniques
+
+- `Dockerfile` : build multi-stage (Node pour builder l'app, nginx pour la servir)
+- `nginx.conf` : sert les fichiers statiques, proxy `/api/` vers le backend, et gère le fallback SPA (`try_files`) pour le routage côté client
+- `docker-compose.yml` : expose le service `web` sur le port 8081
+
+## Auteur
+
+Anta Mbaye Gueye — M1 Génie Logiciel / MIAGE, Supdeco Dakar
